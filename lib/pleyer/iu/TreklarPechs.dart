@@ -1,8 +1,8 @@
-import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../claslar/listlar.dart';
+import 'TreklarPecgs.dart';
 
 class Treklarpechs extends StatefulWidget {
   const Treklarpechs({super.key});
@@ -13,7 +13,6 @@ class Treklarpechs extends StatefulWidget {
 
 class _TreklarpechsState extends State<Treklarpechs> {
   late TextEditingController controller;
-  late final player = AudioPlayer();
 
   @override
   void initState() {
@@ -29,6 +28,7 @@ class _TreklarpechsState extends State<Treklarpechs> {
 
   @override
   Widget build(BuildContext context) {
+    final mp = Provider.of<TreklarProvaydir>(context);
     return CustomScrollView(
       slivers: [
         SliverAppBar(
@@ -66,49 +66,29 @@ class _TreklarpechsState extends State<Treklarpechs> {
         SliverList(
           delegate: SliverChildBuilderDelegate(
             (context, index) => GestureDetector(
-              onTap: () async {
-                int indexTopildim = Muzik_Player.indexWhere(
-                  (elemen) => elemen.holat == true,
-                );
-                if (indexTopildim != -1 && indexTopildim != index) {
-                  await player.stop();
-                  Muzik_Player[indexTopildim].holat = false;
-                  Muzik_Player[index].holat = true;
-                  await player.play(AssetSource(Muzik_Player[index].musiqa));
-                } else if (indexTopildim == index) {
-                  if (player.state == PlayerState.playing) {
-                    await player.pause();
-                  } else {
-                    await player.play(AssetSource(Muzik_Player[index].musiqa));
-                  }
-                } else {
-                  Muzik_Player[index].holat = true;
-                  await player.play(AssetSource(Muzik_Player[index].musiqa));
-                }
-                setState(() {});
-              },
+              onTap: () => mp.Panel(index),
               child: Padding(
                 padding: const EdgeInsets.all(5),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: (Muzik_Player[index].holat == true)
+                    color: (mp.Uiuchun(index))
                         ? Colors.blue
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: ListTile(
-                    leading: (Muzik_Player[index].holat == false)
-                        ? SizedBox(
+                    leading: (mp.Uiuchun(index))
+                        ? (mp.MusiqHolat())
+                              ? Icon(Icons.pause)
+                              : Icon(Icons.play_arrow)
+                        : SizedBox(
                             width: 60,
                             height: 60,
                             child: Image.asset(
                               Muzik_Player[index].Rasim,
                               fit: BoxFit.fill,
                             ),
-                          )
-                        : (player.state == PlayerState.playing)
-                        ? Icon(Icons.pause)
-                        : Icon(Icons.play_arrow),
+                          ),
                     title: Text(Muzik_Player[index].qushiq_nomi),
                     subtitle: Text(Muzik_Player[index].malif),
                   ),

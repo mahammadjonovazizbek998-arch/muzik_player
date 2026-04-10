@@ -1,11 +1,13 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:proweamp/pleyer/claslar/listlar.dart';
 import 'package:proweamp/pleyer/iu/royxatlariPechs.dart';
 import 'AlbomlarPechs.dart';
 import 'IjrochilarPechs.dart';
 import 'JildlarPechs.dart';
 import 'TanlanganPechs.dart';
+import 'TreklarPecgs.dart';
 import 'TreklarPechs.dart';
 
 class Home extends StatefulWidget {
@@ -23,6 +25,7 @@ class _HomeState extends State<Home> {
   Widget build(BuildContext context) {
     int indetxTopildim = Muzik_Player.indexWhere((element) =>
     element.holat == true);
+    final mp = Provider.of<TreklarProvaydir>(context);
     return DefaultTabController(
         length: 6, child: Scaffold(
       appBar: AppBar(title: Text("Samsung Music"),
@@ -42,31 +45,32 @@ class _HomeState extends State<Home> {
       body: TabBarView(children: [
         Tanlanganpechs(),
         Royxatlaripechs(),
-        Treklarpechs(onChanged: () {
-          setState(() {}); // Trek tanlanganda Home qayta chiziladi
-        }),,
+        Treklarpechs(),
         Albomlarpechs(),
         Ijrochilarpechs(),
         Jildlarpechs()
       ]),
-      bottomNavigationBar: (indetxTopildim != -1) ?
-      DecoratedBox(
+      bottomNavigationBar: (mp.tanlanganTrek()!= -1) ?
+      Container(
+        margin: EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: Colors.blue,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(25),
         ),
         child: ListTile(
           leading:SizedBox(
-            width: 60,
-            height: 60,
+            width: 40,
+            height: 40,
             child: Image.asset(
-              Muzik_Player[indetxTopildim].Rasim,
+              Muzik_Player[mp.tanlanganTrek()].Rasim,
               fit: BoxFit.fill,
             ),
           ),
-          title: Text(Muzik_Player[indetxTopildim].qushiq_nomi),
-          subtitle: Text(Muzik_Player[indetxTopildim].malif),
+          title: Text(Muzik_Player[mp.tanlanganTrek()].qushiq_nomi),
+          subtitle: Text(Muzik_Player[mp.tanlanganTrek()].malif),
         ),
+       
+        
       ):SizedBox.shrink(),
       /*Center(
         child: ElevatedButton(
