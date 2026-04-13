@@ -4,7 +4,8 @@ import 'package:proweamp/pleyer/claslar/listlar.dart';
 
 class TreklarProvaydir extends ChangeNotifier {
   int indexTopildim = -1;
-
+  Duration duration = Duration.zero;
+  Duration position = Duration.zero;
   int tanlanganTrek() {
     int index = Muzik_Player.indexWhere((element) => element.holat == true);
     if (indexTopildim != index) {
@@ -34,9 +35,22 @@ class TreklarProvaydir extends ChangeNotifier {
     player.onPlayerStateChanged.listen((state) {
       notifyListeners();
     });
+    player.onDurationChanged.listen((newDuration) {
+      duration = newDuration;
+      notifyListeners();
+    });
+    player.onPositionChanged.listen((newPosition) {
+      position = newPosition;
+      notifyListeners();
+    });
+    player.onPlayerComplete.listen((event) {
+      Skip_next();
+      notifyListeners();
+    });
   }
   bool MusiqHolat() {
     return player.state == PlayerState.playing;
+
   }
 
   bool Uiuchun(int index) {
@@ -83,5 +97,24 @@ class TreklarProvaydir extends ChangeNotifier {
       await player.play(AssetSource(Muzik_Player[tanlanganTrek()].musiqa));
     }
     notifyListeners();
+  }
+  String vaqtniFormatlash(Duration duration) {
+    String ikkiRaqam(int n) => n.toString().padLeft(2, '0');
+    final soat = ikkiRaqam(duration.inHours);
+    final minut = ikkiRaqam(duration.inMinutes.remainder(60));
+    final sekund = ikkiRaqam(duration.inSeconds.remainder(60));
+    if (duration.inHours > 0) {
+      return "$soat:$minut:$sekund";
+    } else {
+      return "$minut:$sekund";
+    }
+  }
+  void onChangeEnd(double Nevvalue) async{
+    final destination = Duration(seconds:Nevvalue .toInt());
+    if(duration > destination){
+      await player.seek(destination);
+    }else{
+      Skip_next();
+    }
   }
 }

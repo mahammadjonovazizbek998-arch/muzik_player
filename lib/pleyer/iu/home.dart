@@ -6,6 +6,7 @@ import 'package:proweamp/pleyer/iu/royxatlariPechs.dart';
 import 'AlbomlarPechs.dart';
 import 'IjrochilarPechs.dart';
 import 'JildlarPechs.dart';
+import 'Panel_holati.dart';
 import 'TanlanganPechs.dart';
 import 'TreklarPecgs.dart';
 import 'TreklarPechs.dart';
@@ -18,13 +19,20 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  late final player = AudioPlayer();
+
+  void Panel_Holati(BuildContext context) {
+    showModalBottomSheet(context: context,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadiusGeometry.vertical(top: Radius.circular(20))),
+        isScrollControlled: true,
+        enableDrag: true,
+        builder: (BuildContext context){
+      return Panel_Kartgan_Holati();
+        });
+  }
 
   @override
   Widget build(BuildContext context) {
-    int indetxTopildim = Muzik_Player.indexWhere(
-      (element) => element.holat == true,
-    );
     final mp = Provider.of<TreklarProvaydir>(context);
     return DefaultTabController(
       length: 6,
@@ -57,54 +65,63 @@ class _HomeState extends State<Home> {
           ],
         ),
         bottomNavigationBar: (mp.tanlanganTrek() != -1)
-            ? Container(
-                margin: EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.blue,
-                  borderRadius: BorderRadius.circular(25),
+            ? GestureDetector(
+          onTap: () => Panel_Holati(context),
+          child: Container(
+            margin: EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.blue,
+              borderRadius: BorderRadius.circular(25),
+            ),
+            child: ListTile(
+              leading: SizedBox(
+                width: 40,
+                height: 40,
+                child: Image.asset(
+                  Muzik_Player[mp.tanlanganTrek()].Rasim,
+                  fit: BoxFit.fill,
                 ),
-                child: ListTile(
-                  leading: SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: Image.asset(
-                      Muzik_Player[mp.tanlanganTrek()].Rasim,
-                      fit: BoxFit.fill,
+              ),
+              title: Text(
+                maxLines: 1,
+                Muzik_Player[mp.tanlanganTrek()].qushiq_nomi,
+              ),
+              subtitle: Text(
+                maxLines: 1,
+                Muzik_Player[mp.tanlanganTrek()].malif,
+              ),
+              trailing: SizedBox(
+                height: 40,
+                width: 100,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        mp.skip_previous();
+                      },
+                      child: Icon(Icons.skip_previous, size: 30),
                     ),
-                  ),
-                  title: Text(
-                    maxLines: 1,
-                    Muzik_Player[mp.tanlanganTrek()].qushiq_nomi,
-                  ),
-                  subtitle: Text(
-                    maxLines: 1,
-                    Muzik_Player[mp.tanlanganTrek()].malif,
-                  ),
-                  trailing: SizedBox(
-                    height: 40,
-                    width: 100,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        GestureDetector(
-                          onTap: () {mp.skip_previous();},
-                          child: Icon(Icons.skip_previous, size: 30),
-                        ),
-                        GestureDetector(
-                          onTap: () {mp.Play_arrow();},
-                          child: (mp.MusiqHolat())
-                              ? Icon(Icons.pause, size: 30)
-                              : Icon(Icons.play_arrow, size: 30),
-                        ),
-                        GestureDetector(
-                          onTap: () {mp.Skip_next();},
-                          child: Icon(Icons.skip_next, size: 30),
-                        ),
-                      ],
+                    GestureDetector(
+                      onTap: () {
+                        mp.Play_arrow();
+                      },
+                      child: (mp.MusiqHolat())
+                          ? Icon(Icons.pause, size: 30)
+                          : Icon(Icons.play_arrow, size: 30),
                     ),
-                  ),
+                    GestureDetector(
+                      onTap: () {
+                        mp.Skip_next();
+                      },
+                      child: Icon(Icons.skip_next, size: 30),
+                    ),
+                  ],
                 ),
-              )
+              ),
+            ),
+          ),
+        )
             : SizedBox.shrink(),
         /*Center(
         child: ElevatedButton(
